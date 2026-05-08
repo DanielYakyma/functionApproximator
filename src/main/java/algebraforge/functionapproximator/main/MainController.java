@@ -5,6 +5,7 @@ import javafx.scene.Parent;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
+import javafx.scene.input.MouseEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -33,5 +34,12 @@ public class MainController {
         Bindings.bindContent(view.getPointContent().getChildren(), model.pointViewChildrenProperty());
 
         view.getCreatePointButton().setOnMouseClicked(_ -> model.createPoint());
+        view.getStartButton().setOnMouseClicked(this::calculateSolution);
+    }
+
+    private void calculateSolution(MouseEvent e) {
+        Solution solution = model.calculateSolution();
+
+        view.displayLagrange(solution);
     }
 }

@@ -39,8 +39,8 @@ public class Point extends HBox {
         xInput.setValue(String.valueOf(x));
     }
 
-    public int getX() {
-        return xInput.getIntegerValue();
+    public double getX() {
+        return xInput.getDoubleValue();
     }
 
 
@@ -48,8 +48,8 @@ public class Point extends HBox {
         yInput.setValue(String.valueOf(y));
     }
 
-    public int getY() {
-        return yInput.getIntegerValue();
+    public double getY() {
+        return yInput.getDoubleValue();
     }
 
 

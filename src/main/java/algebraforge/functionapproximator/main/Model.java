@@ -10,18 +10,20 @@ import javafx.scene.input.MouseEvent;
 import javafx.util.Pair;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 class Model {
     private final List<Pair<Number, Number>> vector = new ArrayList<>(List.of(
-            new Pair<>(7, 12),
-            new Pair<>(3, 14),
-            new Pair<>(5, 3),
-            new Pair<>(2, 11),
-            new Pair<>(4, 9),
-            new Pair<>(4, 12),
-            new Pair<>(2, 11),
-            new Pair<>(4, 11)
+            new Pair<>(0, 1),
+            new Pair<>(1, 2),
+            new Pair<>(2, 4),
+            new Pair<>(3, 8),
+            new Pair<>(4, 16),
+            new Pair<>(5, 32),
+            new Pair<>(6, 64),
+            new Pair<>(7, 128),
+            new Pair<>(8, 256)
     ));
 
     private void recreateDefaultPoint(List<Pair<Number, Number>> vector) {
@@ -94,5 +96,96 @@ class Model {
 
             recreateDefaultPoint(vector);
         });
+    }
+
+    public Solution calculateSolution() {
+        Solution solution = new Solution();
+
+        solution.lagrangePolynomial = createLagrangePolynomial();
+
+        return solution;
+    }
+
+    //first element corresponds to constant, the last to the highest power
+    private double[] createLagrangePolynomial() {
+        double[] output = new double[1];
+
+        output[0] = 0;
+
+        for (int i = 0; i < points.size(); i++) {
+            output = addPolynomials(
+                    output,
+                    multiplyByConstant(
+                            createLagrangeBasePolynomial(i),
+                            points.get(i).getY()));
+        }
+
+        return output;
+    }
+
+    private double[] createLagrangeBasePolynomial(int i) {
+        double[] polynomial = new double[1];
+
+        Arrays.fill(polynomial, 1);
+
+        for (int j = 0; j < points.size(); j++) {
+            if (j == i)
+                continue;
+
+            double difference = points.get(i).getX() - points.get(j).getX();
+            double constant = -points.get(j).getX() / difference;
+
+            double[] multiplier = new double[]{constant, 1 / difference};
+
+            polynomial = multiplyPolynomials(polynomial, multiplier);
+        }
+
+        return polynomial;
+    }
+
+    private double[] addPolynomials(double[] A, double[] B) {
+        int maxSize = Math.max(A.length, B.length);
+        double[] output = new double[maxSize];
+
+        Arrays.fill(output, 0);
+
+        for (int i = 0; i < maxSize; i++) {
+            double value = 0;
+            if (i < A.length)
+                value += A[i];
+            if (i < B.length)
+                value += B[i];
+
+            output[i] = value;
+        }
+
+
+        return output;
+    }
+
+    private double[] multiplyByConstant(double[] input, double constant) {
+        double[] output = new double[input.length];
+
+        Arrays.fill(output, 0);
+
+        for (int i = 0; i < input.length; i++) {
+            output[i] += input[i] * constant;
+        }
+
+        return output;
+    }
+
+    private double[] multiplyPolynomials(double[] A, double[] B) {
+        double[] output = new double[A.length + B.length - 1];
+
+        Arrays.fill(output, 0);
+
+        for (int a = 0; a < A.length; a++) {
+            for (int b = 0; b < B.length; b++) {
+                output[a + b] += A[a] * B[b];
+            }
+        }
+
+        return output;
     }
 }
