@@ -102,6 +102,7 @@ class Model {
         Solution solution = new Solution();
 
         solution.lagrangePolynomial = createLagrangePolynomial();
+        solution.newtonPolynomial = createNewtonPolynomial();
 
         return solution;
     }
@@ -187,5 +188,38 @@ class Model {
         }
 
         return output;
+    }
+
+    private double[] createNewtonPolynomial() {
+        double[] polynomial = new double[1];
+
+        polynomial[0] = 0;
+
+        for (int i = 0; i < points.size(); i++) {
+            polynomial = addPolynomials(polynomial, createNewtonBasePolynomial(i));
+        }
+
+        return polynomial;
+    }
+
+    private double[] createNewtonBasePolynomial(int order) {
+        double[] output = new double[1];
+
+        output[0] = 1;
+
+        for (int i = 0; i < order; i++) {
+            output = multiplyPolynomials(output, new double[]{-points.get(i).getX(), 1});
+        }
+
+        return multiplyByConstant(output, calculateDividedDifference(0, order));
+    }
+
+    private double calculateDividedDifference(int start, int end) {
+        if (start == end) {
+            return points.get(start).getY();
+        }
+
+        return (calculateDividedDifference(start + 1, end) - calculateDividedDifference(start, end - 1))
+                / (points.get(end).getX() - points.get(start).getX());
     }
 }

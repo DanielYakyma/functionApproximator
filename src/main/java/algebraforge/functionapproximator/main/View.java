@@ -5,7 +5,6 @@ import algebraforge.functionapproximator.components.*;
 import algebraforge.functionapproximator.util.Style;
 import javafx.geometry.Pos;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -62,45 +61,29 @@ class View extends HBox {
         pointPanel.setBorder(Style.normalBorder);
     }
 
+    public void displaySolution(Solution solution) {
+        lagrangeWrapper.getChildren().clear();
+        lagrangeWrapper.getChildren().add(MainApplication.convertToImage(solution.lagrangePolynomial));
+
+        newtonWrapper.getChildren().clear();
+        newtonWrapper.getChildren().add(MainApplication.convertToImage(solution.newtonPolynomial));
+    }
+
 
     private final HeadlineText lagrangeHeading = new HeadlineText("Форма Лагранжа");
 
-    public void displayLagrange(Solution solution) {
-        String formula = "f(x) = ";
-        final String plus = " + ";
-        for (int i = solution.lagrangePolynomial.length - 1; i >= 0; i--) {
-            if (solution.lagrangePolynomial[i] == 0)
-                continue;
-
-            String x = i == 0 ? "" : " x^" + i;
-
-            double constant = solution.lagrangePolynomial[i];
-
-            String operator = i == solution.lagrangePolynomial.length - 1 ? "" : plus;
-
-            if (constant > 0) {
-                formula += operator + MainApplication.convertToString(constant) + x;
-                continue;
-            }
-
-            formula += MainApplication.convertToString(constant) + x;
-
-        }
-
-        ImageView view = MainApplication.generateTexView(formula);
-
-        lagrangeWrapper.getChildren().clear();
-        lagrangeWrapper.getChildren().add(view);
-    }
-
     private final VBox lagrangeWrapper = new VBox();
 
+
     private final HeadlineText newtonHeading = new HeadlineText("Форма Ньютона");
+
+    private final VBox newtonWrapper = new VBox();
+
 
     private final HeadlineText mnkHeading = new HeadlineText("Параболічна апроксимація МНК");
 
 
-    private final VBox functionContent = new VBox(lagrangeHeading, lagrangeWrapper, newtonHeading, mnkHeading);
+    private final VBox functionContent = new VBox(lagrangeHeading, lagrangeWrapper, newtonHeading, newtonWrapper, mnkHeading);
 
     {
         functionContent.setSpacing(16);

@@ -40,6 +40,6 @@ public class MainController {
     private void calculateSolution(MouseEvent e) {
         Solution solution = model.calculateSolution();
 
-        view.displayLagrange(solution);
+        view.displaySolution(solution);
     }
 }

@@ -32,7 +32,7 @@ public class MainApplication extends Application {
 
         scene.getAccelerators().putAll(main.getAccelerators());
 
-        GUI.openToolStage(stage, getHostServices());
+        //GUI.openToolStage(stage, getHostServices());
     }
 
     public static void main(String[] args) {
@@ -56,5 +56,31 @@ public class MainApplication extends Application {
         }
 
         return number.toString();
+    }
+
+
+    public static ImageView convertToImage(double[] polynomial) {
+        String formula = "f(x) = ";
+        final String plus = " + ";
+        for (int i = polynomial.length - 1; i >= 0; i--) {
+            if (polynomial[i] == 0)
+                continue;
+
+            String x = i == 0 ? "" : " x^" + i;
+
+            double constant = polynomial[i];
+
+            String operator = i == polynomial.length - 1 ? "" : plus;
+
+            if (constant > 0) {
+                formula += operator + convertToString(constant) + x;
+                continue;
+            }
+
+            formula += convertToString(constant) + x;
+
+        }
+
+        return generateTexView(formula);
     }
 }
