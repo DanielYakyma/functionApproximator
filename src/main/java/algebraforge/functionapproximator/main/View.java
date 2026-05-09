@@ -3,7 +3,11 @@ package algebraforge.functionapproximator.main;
 import algebraforge.functionapproximator.MainApplication;
 import algebraforge.functionapproximator.components.*;
 import algebraforge.functionapproximator.util.Style;
+import javafx.application.Platform;
 import javafx.geometry.Pos;
+import javafx.scene.chart.LineChart;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -62,33 +66,97 @@ class View extends HBox {
     }
 
     public void displaySolution(Solution solution) {
-        lagrangeWrapper.getChildren().clear();
-        lagrangeWrapper.getChildren().add(MainApplication.convertToImage(solution.lagrangePolynomial));
+        functionGraph.getData().clear();
 
-        newtonWrapper.getChildren().clear();
-        newtonWrapper.getChildren().add(MainApplication.convertToImage(solution.newtonPolynomial));
+        lagrangePolynomial.updatePolynomial(solution.lagrangePolynomial);
 
-        mnkWrapper.getChildren().clear();
-        mnkWrapper.getChildren().add(MainApplication.convertToImage(solution.mnkPolynomial));
+        newtonPolynomial.updatePolynomial(solution.newtonPolynomial);
+
+        mnkPolynomial.updatePolynomial(solution.mnkPolynomial);
     }
 
 
-    private final HeadlineText lagrangeHeading = new HeadlineText("Форма Лагранжа");
+    private XYChart.Series<Number, Number> displayPolynomial(double[] polynomial, String label) {
+        XYChart.Series<Number, Number> series = new XYChart.Series<>();
 
-    private final VBox lagrangeWrapper = new VBox();
+        series.setName(label);
+
+        for (double delta = 0; delta < 9.9d; delta += 0.1d) {
+            XYChart.Data<Number, Number> point = new XYChart.Data<>(delta, calculateY(delta, polynomial));
+            Platform.runLater(() -> {
+                point.getNode().setVisible(false);
+            });
+
+            series.getData().add(point);
+        }
+
+        functionGraph.getData().add(series);
+
+        return series;
+    }
+
+    private double calculateY(double x, double[] polynomial) {
+        double output = 0;
+
+        for (int i = 0; i < polynomial.length; i++) {
+            output += polynomial[i] * Math.pow(x, i);
+        }
+
+        return output;
+    }
+
+    class PolynomialManager extends VBox {
+        private final Check check = new Check();
+
+        private final HeadlineText heading = new HeadlineText();
+
+        private final HBox headingWrapper = new HBox(check, heading);
+
+        {
+            headingWrapper.setSpacing(16);
+            headingWrapper.setAlignment(Pos.CENTER_LEFT);
+
+        }
+
+        private final VBox wrapper = new VBox();
+
+        public PolynomialManager(String heading) {
+            check.setChecked(true);
+
+            this.heading.setText(heading);
+            this.heading.updateStyle();
+
+            getChildren().addAll(headingWrapper, wrapper);
+
+            setSpacing(16);
+        }
+
+        public void updatePolynomial(double[] polynomial) {
+            wrapper.getChildren().clear();
+            wrapper.getChildren().add(MainApplication.convertToImage(polynomial));
+            XYChart.Series<Number, Number> series = displayPolynomial(polynomial, heading.getText());
+
+            series.getNode().visibleProperty().bind(check.checkedProperty());
+        }
+    }
 
 
-    private final HeadlineText newtonHeading = new HeadlineText("Форма Ньютона");
+    private final PolynomialManager lagrangePolynomial = new PolynomialManager("Форма Лагранжа");
 
-    private final VBox newtonWrapper = new VBox();
+    private final PolynomialManager newtonPolynomial = new PolynomialManager("Форма Ньютона");
 
-
-    private final HeadlineText mnkHeading = new HeadlineText("Параболічна апроксимація МНК");
-
-    private final VBox mnkWrapper = new VBox();
+    private final PolynomialManager mnkPolynomial = new PolynomialManager("Параболічна апроксимація МНК");
 
 
-    private final VBox functionContent = new VBox(lagrangeHeading, lagrangeWrapper, newtonHeading, newtonWrapper, mnkHeading, mnkWrapper);
+    private final NumberAxis xAxis = new NumberAxis();
+
+    private final NumberAxis yAxis = new NumberAxis();
+
+    private final LineChart<Number, Number> functionGraph = new LineChart<>(xAxis, yAxis);
+
+
+    private final VBox functionContent = new VBox(lagrangePolynomial, newtonPolynomial, mnkPolynomial,
+            functionGraph);
 
     {
         functionContent.setSpacing(16);

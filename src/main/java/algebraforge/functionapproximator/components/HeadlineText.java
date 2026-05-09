@@ -4,13 +4,17 @@ import algebraforge.functionapproximator.util.Style;
 import javafx.scene.text.Text;
 
 public class HeadlineText extends Text {
-    public HeadlineText(String text){
+    public HeadlineText(String text) {
         super(text);
-        setFont(Style.headlineMedium);
-        setFill(Style.grey8);
+        updateStyle();
     }
 
-    public HeadlineText(){
+    public HeadlineText() {
         super("");
+    }
+
+    public void updateStyle() {
+        setFont(Style.headlineMedium);
+        setFill(Style.grey8);
     }
 }
