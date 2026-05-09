@@ -8,10 +8,10 @@ import javafx.collections.ObservableList;
 import javafx.scene.Node;
 import javafx.scene.input.MouseEvent;
 import javafx.util.Pair;
+import org.apache.commons.math3.linear.*;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
+import java.util.function.Function;
 
 class Model {
     private final List<Pair<Number, Number>> vector = new ArrayList<>(List.of(
@@ -103,9 +103,11 @@ class Model {
 
         solution.lagrangePolynomial = createLagrangePolynomial();
         solution.newtonPolynomial = createNewtonPolynomial();
+        solution.mnkPolynomial = createMNKPolynomial();
 
         return solution;
     }
+
 
     //first element corresponds to constant, the last to the highest power
     private double[] createLagrangePolynomial() {
@@ -221,5 +223,67 @@ class Model {
 
         return (calculateDividedDifference(start + 1, end) - calculateDividedDifference(start, end - 1))
                 / (points.get(end).getX() - points.get(start).getX());
+    }
+
+    //ax^2 + bx + c, so the order will be [c, b, a]
+    private final HashMap<Integer, Function<Double, Double>> derivatives = new HashMap<>(Map.of(
+            0, _ -> 1d,
+            1, x -> x,
+            2, x -> x * x
+    ));
+
+    private double[] createMNKPolynomial() {
+        double[] polynomial = new double[3];
+
+        double[][] matrix = new double[derivatives.size()][];
+
+        for (int i = 0; i < derivatives.size(); i++) {
+            //[constant, c, b, a]
+            double[] calculatedPolynomial = new double[4];
+
+            for (int pointIndex = 0; pointIndex < points.size(); pointIndex++) {
+                double[] newPolynomial = new double[4];
+
+                Point point = points.get(pointIndex);
+                double x = point.getX();
+
+                newPolynomial[0] = point.getY();
+                newPolynomial[1] = -1;
+                newPolynomial[2] = -x;
+                newPolynomial[3] = -x * x;
+
+                newPolynomial = multiplyByConstant(newPolynomial, 2 * derivatives.get(i).apply(x));
+
+                calculatedPolynomial = addPolynomials(calculatedPolynomial, newPolynomial);
+            }
+
+            matrix[i] = calculatedPolynomial;
+        }
+
+        double[][] coefficients = new double[3][3];
+        double[] constants = new double[3];
+
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 1; j < matrix[i].length; j++) {
+                coefficients[i][j - 1] = -matrix[i][j];
+            }
+
+            constants[i] = matrix[i][0];
+        }
+
+
+        RealMatrix coefficientsMatrix = new Array2DRowRealMatrix(coefficients);
+        DecompositionSolver solver = new LUDecomposition(coefficientsMatrix).getSolver();
+
+        RealVector constantsVector = new ArrayRealVector(constants);
+        RealVector solution = solver.solve(constantsVector);
+
+
+        for (int i = 0; i < polynomial.length; i++) {
+            polynomial[i] = solution.getEntry(i);
+        }
+
+
+        return polynomial;
     }
 }

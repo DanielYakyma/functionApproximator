@@ -67,6 +67,9 @@ class View extends HBox {
 
         newtonWrapper.getChildren().clear();
         newtonWrapper.getChildren().add(MainApplication.convertToImage(solution.newtonPolynomial));
+
+        mnkWrapper.getChildren().clear();
+        mnkWrapper.getChildren().add(MainApplication.convertToImage(solution.mnkPolynomial));
     }
 
 
@@ -82,8 +85,10 @@ class View extends HBox {
 
     private final HeadlineText mnkHeading = new HeadlineText("Параболічна апроксимація МНК");
 
+    private final VBox mnkWrapper = new VBox();
 
-    private final VBox functionContent = new VBox(lagrangeHeading, lagrangeWrapper, newtonHeading, newtonWrapper, mnkHeading);
+
+    private final VBox functionContent = new VBox(lagrangeHeading, lagrangeWrapper, newtonHeading, newtonWrapper, mnkHeading, mnkWrapper);
 
     {
         functionContent.setSpacing(16);

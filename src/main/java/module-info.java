@@ -6,6 +6,7 @@ module algebraforge.functionapproximator {
     requires jlatexmath;
     requires java.desktop;
     requires javafx.swing;
+    requires commons.math3;
 
 
     opens algebraforge.functionapproximator to javafx.fxml;
