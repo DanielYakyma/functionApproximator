@@ -60,7 +60,13 @@ class View extends HBox {
         errorMessage.setFill(Style.red800);
     }
 
+
     private final HBox startButtonWrapper = new HBox(errorMessage, new Filler(), startButton);
+
+    {
+        startButtonWrapper.setAlignment(Pos.CENTER_LEFT);
+    }
+
 
     private final VBox pointPanel = new VBox(pointView, startButtonWrapper);
 
@@ -79,11 +85,37 @@ class View extends HBox {
     public void displaySolution(Solution solution) {
         functionGraph.getData().clear();
 
+        double xDelta = Math.abs(solution.largestX - solution.smallestX) / 5d;
+        double yDelta = Math.abs(solution.largestY - solution.smallestY) / 5d;
+
+        xAxis.setLowerBound(solution.smallestX - xDelta);
+        xAxis.setUpperBound(solution.largestX + xDelta);
+
+        yAxis.setLowerBound(solution.smallestY - yDelta);
+        yAxis.setUpperBound(solution.largestY + yDelta);
+
+
         lagrangePolynomial.updatePolynomial(solution.lagrangePolynomial);
 
         newtonPolynomial.updatePolynomial(solution.newtonPolynomial);
 
         mnkPolynomial.updatePolynomial(solution.mnkPolynomial);
+
+
+        XYChart.Series<Number, Number> series = new XYChart.Series<>();
+        Platform.runLater(()->{
+            series.getNode().setStyle("-fx-stroke: transparent;");
+        });
+
+        series.setName("Вхідні точки");
+
+        for (var pair : solution.originalPoints) {
+            XYChart.Data<Number, Number> point = new XYChart.Data<>(pair.getKey(), pair.getValue());
+
+            series.getData().add(point);
+        }
+
+        functionGraph.getData().add(series);
     }
 
 
@@ -92,7 +124,9 @@ class View extends HBox {
 
         series.setName(label);
 
-        for (double delta = 0; delta < 9.9d; delta += 0.1d) {
+        double step = Math.abs(xAxis.getLowerBound() - xAxis.getUpperBound()) / 1000d;
+
+        for (double delta = xAxis.getLowerBound(); delta < xAxis.getUpperBound(); delta += step) {
             XYChart.Data<Number, Number> point = new XYChart.Data<>(delta, calculateY(delta, polynomial));
             Platform.runLater(() -> {
                 point.getNode().setVisible(false);
@@ -161,9 +195,21 @@ class View extends HBox {
 
     private final NumberAxis xAxis = new NumberAxis();
 
+    {
+        xAxis.setAutoRanging(false);
+    }
+
     private final NumberAxis yAxis = new NumberAxis();
 
+    {
+        yAxis.setAutoRanging(false);
+    }
+
     private final LineChart<Number, Number> functionGraph = new LineChart<>(xAxis, yAxis);
+
+    {
+        Platform.runLater(()-> functionGraph.setMaxWidth(functionGraph.getHeight()));
+    }
 
 
     private final VBox functionContent = new VBox(lagrangePolynomial, newtonPolynomial, mnkPolynomial,
@@ -178,6 +224,7 @@ class View extends HBox {
     private final ScrollPane scrollPane = new ScrollPane(functionContent);
 
     {
+        scrollPane.setFitToWidth(true);
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
     }
@@ -185,6 +232,6 @@ class View extends HBox {
     public View() {
         getChildren().addAll(pointPanel, scrollPane);
 
-        HBox.setHgrow(functionContent, Priority.ALWAYS);
+        HBox.setHgrow(scrollPane, Priority.ALWAYS);
     }
 }

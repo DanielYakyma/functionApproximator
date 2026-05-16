@@ -131,6 +131,31 @@ class Model {
         solution.newtonPolynomial = createNewtonPolynomial();
         solution.mnkPolynomial = createMNKPolynomial();
 
+        solution.smallestX = points.getFirst().getX();
+        solution.largestX = solution.smallestX;
+
+        solution.smallestY = points.getFirst().getY();
+        solution.largestY = solution.smallestY;
+
+        solution.originalPoints.clear();
+
+        for (int i = 1; i < points.size(); i++) {
+            double currentX = points.get(i).getX();
+            double currentY = points.get(i).getY();
+
+            solution.originalPoints.add(new Pair<>(currentX, currentY));
+
+            if (currentX > solution.largestX)
+                solution.largestX = currentX;
+            if (currentX < solution.smallestX)
+                solution.smallestX = currentX;
+
+            if (currentY > solution.largestY)
+                solution.largestY = currentY;
+            if (currentY < solution.smallestY)
+                solution.smallestY = currentY;
+        }
+
         return solution;
     }
 
