@@ -109,6 +109,21 @@ class Model {
         });
     }
 
+    public boolean validateInput() {
+        HashSet<Number> allX = new HashSet<>();
+
+        for (var point : points) {
+            if (allX.contains(point.getX())) {
+                point.setXIsWrong();
+                return false;
+            }
+
+            allX.add(point.getX());
+        }
+
+        return true;
+    }
+
     public Solution calculateSolution() {
         Solution solution = new Solution();
 

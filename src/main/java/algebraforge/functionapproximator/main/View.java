@@ -49,7 +49,18 @@ class View extends HBox {
 
     private final SecondaryButton startButton = new SecondaryButton("Обчислити");
 
-    private final HBox startButtonWrapper = new HBox(new Filler(), startButton);
+
+    public NormalText getErrorMessage() {
+        return errorMessage;
+    }
+
+    private final NormalText errorMessage = new NormalText();
+
+    {
+        errorMessage.setFill(Style.red800);
+    }
+
+    private final HBox startButtonWrapper = new HBox(errorMessage, new Filler(), startButton);
 
     private final VBox pointPanel = new VBox(pointView, startButtonWrapper);
 

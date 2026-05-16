@@ -37,6 +37,12 @@ public class InputProcessor extends VBox {
         inputField.setText(string);
     }
 
+
+    public TextBox getInputField() {
+        return inputField;
+    }
+
+
     private final TextBox inputField = new TextBox();
 
     public InputProcessor(ProcessorData data) {

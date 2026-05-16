@@ -64,4 +64,12 @@ public class Point extends HBox {
                 .then(Style.blue600)
                 .otherwise(Style.grey8));
     }
+
+    public void setXIsWrong(){
+        xInput.getInputField().setWrongState();
+    }
+
+    public void setDefault(){
+        xInput.getInputField().setDefaultState();
+    }
 }

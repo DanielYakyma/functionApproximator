@@ -40,6 +40,13 @@ public class MainController {
     private void calculateSolution(MouseEvent e) {
         Solution solution = model.calculateSolution();
 
-        view.displaySolution(solution);
+        if (model.validateInput()) {
+            view.displaySolution(solution);
+            view.getErrorMessage().setVisible(false);
+            return;
+        }
+
+        view.getErrorMessage().setVisible(true);
+        view.getErrorMessage().setText("Абциси точок не можуть співпадати");
     }
 }
