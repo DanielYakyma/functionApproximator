@@ -13,6 +13,7 @@ import org.scilab.forge.jlatexmath.TeXFormula;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.text.DecimalFormat;
 import java.util.Objects;
 
 public class MainApplication extends Application {
@@ -46,31 +47,32 @@ public class MainApplication extends Application {
         return new ImageView(fxImage);
     }
 
+    private static final DecimalFormat format = new DecimalFormat("0.####");
+
     public static <T extends Number> String convertToString(T number) {
-        if (number instanceof Double doubleValue) {
-            if (Math.floor(doubleValue) == doubleValue) {
-                return String.format("%.0f", doubleValue);
-            }
-
-            return String.format("%.4f", doubleValue);
-        }
-
-        return number.toString();
+        return format.format(number);
     }
 
 
     public static ImageView convertToImage(double[] polynomial) {
         String formula = "f(x) = ";
         final String plus = " + ";
+        boolean firstTime = true;
         for (int i = polynomial.length - 1; i >= 0; i--) {
-            if (polynomial[i] == 0)
-                continue;
-
-            String x = i == 0 ? "" : " x^" + i;
-
             double constant = polynomial[i];
 
-            String operator = i == polynomial.length - 1 ? "" : plus;
+            if (constant < 0.0001d)
+                continue;
+
+            String x = i == 0 ? "" : " x^{" + i + "}";
+
+            String operator = "";
+
+            if (firstTime) {
+                firstTime = false;
+            } else {
+                operator = plus;
+            }
 
             if (constant > 0) {
                 formula += operator + convertToString(constant) + x;

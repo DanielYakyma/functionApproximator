@@ -163,8 +163,16 @@ class View extends HBox {
         functionContent.setPadding(Style.largePadding);
     }
 
+
+    private final ScrollPane scrollPane = new ScrollPane(functionContent);
+
+    {
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+    }
+
     public View() {
-        getChildren().addAll(pointPanel, functionContent);
+        getChildren().addAll(pointPanel, scrollPane);
 
         HBox.setHgrow(functionContent, Priority.ALWAYS);
     }

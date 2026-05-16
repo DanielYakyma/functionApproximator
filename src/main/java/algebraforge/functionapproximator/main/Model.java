@@ -14,6 +14,16 @@ import java.util.*;
 import java.util.function.Function;
 
 class Model {
+    private List<Pair<Number, Number>> getDefaultPolynomial() {
+        ArrayList<Pair<Number, Number>> output = new ArrayList<>();
+
+        for (int i = 0; i < 20; i++) {
+            output.add(new Pair<>(i, 0.1d * i * i + 0.5d));
+        }
+
+        return output;
+    }
+
     private final List<Pair<Number, Number>> vector = new ArrayList<>(List.of(
             new Pair<>(0, 1),
             new Pair<>(1, 2),
@@ -95,6 +105,7 @@ class Model {
             deleteSelectedPoint();
 
             recreateDefaultPoint(vector);
+            //recreateDefaultPoint(getDefaultPolynomial());
         });
     }
 
