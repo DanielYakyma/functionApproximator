@@ -38,15 +38,22 @@ public class MainController {
     }
 
     private void calculateSolution(MouseEvent e) {
-        Solution solution = model.calculateSolution();
-
-        if (model.validateInput()) {
-            view.displaySolution(solution);
-            view.getErrorMessage().setVisible(false);
+        if (!model.validateInputForUniqueness()) {
+            view.getErrorMessage().setVisible(true);
+            view.getErrorMessage().setText("Абциси точок не можуть співпадати");
             return;
         }
 
-        view.getErrorMessage().setVisible(true);
-        view.getErrorMessage().setText("Абциси точок не можуть співпадати");
+        if(!model.validateInputForCorrectness()){
+            view.getErrorMessage().setVisible(true);
+            view.getErrorMessage().setText("Введені значення є неправильними");
+            return;
+        }
+
+
+        Solution solution = model.calculateSolution();
+
+        view.displaySolution(solution);
+        view.getErrorMessage().setVisible(false);
     }
 }

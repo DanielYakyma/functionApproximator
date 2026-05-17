@@ -52,6 +52,10 @@ public class Point extends HBox {
         return yInput.getDoubleValue();
     }
 
+    public boolean isOk() {
+        return xInput.isOk() && yInput.isOk();
+    }
+
 
     private final InputProcessor xInput = new InputProcessor(ProcessorData.createDoubleProcessor("x має бути числом"));
     private final InputProcessor yInput = new InputProcessor(ProcessorData.createDoubleProcessor("y має бути числом"));
@@ -65,11 +69,11 @@ public class Point extends HBox {
                 .otherwise(Style.grey8));
     }
 
-    public void setXIsWrong(){
+    public void setXIsWrong() {
         xInput.getInputField().setWrongState();
     }
 
-    public void setDefault(){
+    public void setDefault() {
         xInput.getInputField().setDefaultState();
     }
 }

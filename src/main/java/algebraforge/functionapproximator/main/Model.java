@@ -47,17 +47,17 @@ class Model {
 
 
     public Point createPoint() {
-        Point newItem = new Point();
+        Point newPoint = new Point();
 
-        newItem.getNumberProperty().bind(Bindings.createStringBinding(
-                () -> String.valueOf(pointViewChildren.indexOf(newItem)), pointViewChildren));
+        newPoint.getNumberProperty().bind(Bindings.createStringBinding(
+                () -> String.valueOf(pointViewChildren.indexOf(newPoint)), pointViewChildren));
 
-        points.add(newItem);
-        pointViewChildren.add(pointViewChildren.size() - 1, newItem);
+        points.add(newPoint);
+        pointViewChildren.add(pointViewChildren.size() - 1, newPoint);
 
-        newItem.addEventFilter(MouseEvent.MOUSE_CLICKED, _ -> setSelectedPointIndex(points.indexOf(newItem)));
+        newPoint.addEventFilter(MouseEvent.MOUSE_CLICKED, _ -> setSelectedPointIndex(points.indexOf(newPoint)));
 
-        return newItem;
+        return newPoint;
     }
 
     public void deleteSelectedPoint() {
@@ -109,7 +109,16 @@ class Model {
         });
     }
 
-    public boolean validateInput() {
+    public boolean validateInputForCorrectness() {
+        for (var point : points) {
+            if (!point.isOk())
+                return false;
+        }
+
+        return true;
+    }
+
+    public boolean validateInputForUniqueness() {
         HashSet<Number> allX = new HashSet<>();
 
         for (var point : points) {
@@ -244,15 +253,15 @@ class Model {
     }
 
     private double[] createNewtonPolynomial() {
-        double[] polynomial = new double[1];
+        double[] output = new double[1];
 
-        polynomial[0] = 0;
+        output[0] = 0;
 
         for (int i = 0; i < points.size(); i++) {
-            polynomial = addPolynomials(polynomial, createNewtonBasePolynomial(i));
+            output = addPolynomials(output, createNewtonBasePolynomial(i));
         }
 
-        return polynomial;
+        return output;
     }
 
     private double[] createNewtonBasePolynomial(int order) {
@@ -284,7 +293,7 @@ class Model {
     ));
 
     private double[] createMNKPolynomial() {
-        double[] polynomial = new double[3];
+        double[] output = new double[3];
 
         double[][] matrix = new double[derivatives.size()][];
 
@@ -330,11 +339,11 @@ class Model {
         RealVector solution = solver.solve(constantsVector);
 
 
-        for (int i = 0; i < polynomial.length; i++) {
-            polynomial[i] = solution.getEntry(i);
+        for (int i = 0; i < output.length; i++) {
+            output[i] = solution.getEntry(i);
         }
 
 
-        return polynomial;
+        return output;
     }
 }
